@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Number Guessing Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>🔢 Number Guessing Game</h1>
+  <p>Guess the number between <b>1</b> and <b>100</b></p>
+  <input type="number" id="guessInput" placeholder="?" min="1" max="100" />
+  <button onclick="checkGuess()">Guess!</button>
+  <div id="message"></div>
+  <div id="hint"></div>
+  <div id="attempts"></div>
+  <div id="range"></div>
+  <button id="restartBtn" onclick="startGame()">🔄 Play Again</button>
+  <script>
+    // STEP 1 — Variables
+    let secretNumber, attempts, minRange, maxRange, gameOver;
+    // STEP 2 — Start Game
+    function startGame() {
+      secretNumber = Math.floor(Math.random() * 100) + 1;
+      attempts = 0;
+      minRange = 1;
+      maxRange = 100;
+      gameOver = false;
+      document.getElementById('message').textContent  = '';
+      document.getElementById('hint').textContent     = '';
+      document.getElementById('attempts').textContent = '';
+      document.getElementById('range').textContent    = 'Range: 1 — 100';
+      document.getElementById('guessInput').value     = '';
+      document.getElementById('guessInput').disabled  = false;
+      document.getElementById('restartBtn').style.display = 'none';
+      document.getElementById('guessInput').focus();
+    }
+    // STEP 3 — Check Guess
+    function checkGuess() {
+      if (gameOver) return;
+      const guess = parseInt(document.getElementById('guessInput').value);
+      if (isNaN(guess) || guess < 1 || guess > 100) {
+        document.getElementById('hint').textContent = '⚠️ Enter a number between 1 and 100!';
+        return;
+      }
+      attempts++;
+      document.getElementById('attempts').textContent = `Attempts: ${attempts}`;
+      if (guess === secretNumber) {
+        document.getElementById('message').textContent = `🎉 Correct! It was ${secretNumber}!`;
+        document.getElementById('message').style.color = '#00ff88';
+        document.getElementById('hint').textContent =
+          attempts === 1 ? '🏆 Wow! First try!' :
+          attempts <= 5  ? '⭐ Great job!' : '👍 Well done!';
+        document.getElementById('guessInput').disabled = true;
+        document.getElementById('restartBtn').style.display = 'block';
+        gameOver = true;
+      } else if (guess > secretNumber) {
+        document.getElementById('message').textContent = '📉 Too High!';
+        document.getElementById('message').style.color = '#ff4444';
+        document.getElementById('hint').textContent = `Try lower than ${guess}`;
+        if (guess < maxRange) maxRange = guess - 1;
+        document.getElementById('range').textContent = `Range: ${minRange} — ${maxRange}`;
+      } else {
+        document.getElementById('message').textContent = '📈 Too Low!';
+        document.getElementById('message').style.color = '#4499ff';
+        document.getElementById('hint').textContent = `Try higher than ${guess}`;
+        if (guess > minRange) minRange = guess + 1;
+        document.getElementById('range').textContent = `Range: ${minRange} — ${maxRange}`;
+      }
+      document.getElementById('guessInput').value = '';
+      document.getElementById('guessInput').focus();
+    }
+    // STEP 4 — Enter Key Support
+    document.getElementById('guessInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') checkGuess();
+    });
+    startGame();
+  </script>
+</body>
+</html>
